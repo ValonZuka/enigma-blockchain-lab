@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="sq">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Enigma Academy - Certificate Generator</title>
+    <link rel="icon" href="./favicon.ico" type="image/x-icon" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #050810;
+        color: #e2e8f0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .panel {
+        width: 100%;
+        max-width: 1200px;
+        background: #0b1120;
+        border: 1px solid #1e293b;
+        padding: 18px;
+        margin-bottom: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        clip-path: polygon(
+          14px 0,
+          100% 0,
+          100% calc(100% - 14px),
+          calc(100% - 14px) 100%,
+          0 100%,
+          0 14px
+        );
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #00f0ff;
+        font-family: monospace;
+      }
+      input[type="text"],
+      input[type="file"],
+      select {
+        background: #060a14;
+        border: 1px solid #334155;
+        color: #fff;
+        padding: 8px 10px;
+        font-size: 13px;
+        outline: none;
+      }
+      input[type="text"]:focus {
+        border-color: #00f0ff;
+      }
+      .actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 4px;
+      }
+      #qrError {
+        width: 100%;
+        max-width: 1200px;
+        color: #fca5a5;
+        font-size: 13px;
+      }
+      button {
+        padding: 11px 22px;
+        background: linear-gradient(90deg, #00f0ff, #10b981);
+        color: #04070d;
+        border: none;
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        clip-path: polygon(
+          10px 0,
+          100% 0,
+          100% calc(100% - 10px),
+          calc(100% - 10px) 100%,
+          0 100%,
+          0 10px
+        );
+      }
+      button.secondary {
+        background: #1e293b;
+        color: #fff;
+      }
+      .preview-wrapper {
+        width: 100%;
+        max-width: 1200px;
+        box-shadow: 0 25px 60px rgba(0, 240, 255, 0.14);
+      }
+      svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      #hiddenQr {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <div class="field">
+        <label>Emri i Studentit</label>
+        <input
+          type="text"
+          id="inName"
+          value=""
+          placeholder="Emri i studentit"
+          oninput="updateCert()"
+        />
+      </div>
+      <div class="field">
+        <label>Programi / Trajnimi</label>
+        <input type="text" id="inProgram" value="Blockchain Fundamentals" oninput="updateCert()" />
+      </div>
+      <div class="field">
+        <label>Data e Miratimit</label>
+        <input
+          type="text"
+          id="inDate"
+          value=""
+          placeholder="Data e lëshimit"
+          oninput="updateCert()"
+        />
+      </div>
+      <div class="field">
+        <label>Kodi i Verifikimit</label>
+        <input
+          type="text"
+          id="inCode"
+          value=""
+          placeholder="Kodi i certifikatës"
+          oninput="updateCert()"
+        />
+      </div>
+      <div class="field">
+        <label>Rrjeti i publikimit</label>
+        <select id="inNetwork" oninput="updateCert()">
+          <option value="sepolia" selected>Ethereum Sepolia · Testnet</option>
+          <option value="amoy">Polygon Amoy · Testnet</option>
+          <option value="polygon">Polygon · Mainnet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Adresa e kontratës</label>
+        <input
+          type="text"
+          id="inContract"
+          value="0x5730db4767c9f328a6eb362e14cd053eadd4cf8a"
+          placeholder="0x…"
+          oninput="updateCert()"
+        />
+      </div>
+      <div class="field" style="grid-column: span 2">
+        <label>Hash-i i transaksionit (pas publikimit)</label>
+        <input type="text" id="inHash" value="" placeholder="0x…" oninput="updateCert()" />
+      </div>
+      <div class="field">
+        <label>Ngarko Logon (opsionale)</label>
+        <input type="file" accept="image/*" onchange="loadImage(event, 'logoImg')" />
+      </div>
+      <div class="field">
+        <label>Ngarko Nënshkrimin (PNG)</label>
+        <input type="file" accept="image/*" onchange="loadImage(event, 'sigImg')" />
+      </div>
+      <div class="actions">
+        <button onclick="downloadPNG().catch((error) => alert(error.message))">
+          Shkarko Certifikatën PNG (4K)
+        </button>
+      </div>
+    </div>
+
+    <p id="qrError" role="alert"></p>
+
+    <div class="preview-wrapper">
+      <svg
+        id="certSvg"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1200 850"
+        width="1200"
+        height="850"
+      >
+        <defs>
+          <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#060913" />
+            <stop offset="50%" stop-color="#0B1324" />
+            <stop offset="100%" stop-color="#070C18" />
+          </linearGradient>
+          <linearGradient id="enigmaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00F0FF" />
+            <stop offset="50%" stop-color="#10B981" />
+            <stop offset="100%" stop-color="#7B2CBF" />
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#F59E0B" />
+            <stop offset="50%" stop-color="#FBBF24" />
+            <stop offset="100%" stop-color="#D97706" />
+          </linearGradient>
+          <pattern id="techGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path
+              d="M 40 0 L 0 0 0 40"
+              fill="none"
+              stroke="#1E293B"
+              stroke-width="0.6"
+              opacity="0.4"
+            />
+          </pattern>
+          <filter id="enigmaLogoGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="10" />
+          </filter>
+        </defs>
+
+        <rect width="1200" height="850" fill="url(#bgGrad)" />
+        <rect width="1200" height="850" fill="url(#techGrid)" />
+
+        <!-- Kornizat me Kende te Prera (Sliced Borders) -->
+        <polygon
+          points="58,28 1142,28 1172,58 1172,792 1142,822 58,822 28,792 28,58"
+          fill="none"
+          stroke="url(#enigmaGrad)"
+          stroke-width="2.5"
+        />
+        <polygon
+          points="66,40 1134,40 1160,66 1160,784 1134,810 66,810 40,784 40,66"
+          fill="none"
+          stroke="#1E293B"
+          stroke-width="1.2"
+        />
+        <polyline points="28,90 28,58 58,28 90,28" fill="none" stroke="#00F0FF" stroke-width="4" />
+        <polyline
+          points="1110,28 1142,28 1172,58 1172,90"
+          fill="none"
+          stroke="#10B981"
+          stroke-width="4"
+        />
+        <polyline
+          points="28,760 28,792 58,822 90,822"
+          fill="none"
+          stroke="#10B981"
+          stroke-width="4"
+        />
+        <polyline
+          points="1110,822 1142,822 1172,792 1172,760"
+          fill="none"
+          stroke="#00F0FF"
+          stroke-width="4"
+        />
+
+        <!-- Logoja e Enigma Academy -->
+        <g transform="translate(600, 92)">
+          <polygon
+            points="-32,-36 32,-36 44,-24 44,24 32,36 -32,36 -44,24 -44,-24"
+            fill="#0D1528"
+            stroke="url(#enigmaGrad)"
+            stroke-width="1.8"
+          />
+          <circle cx="0" cy="0" r="20" fill="#fff" opacity="0.75" filter="url(#enigmaLogoGlow)" />
+          <image
+            id="logoImg"
+            href="./enigma-logo.png"
+            x="-34"
+            y="-34"
+            width="68"
+            height="68"
+            preserveAspectRatio="xMidYMid meet"
+          />
+        </g>
+
+        <text
+          x="600"
+          y="152"
+          text-anchor="middle"
+          font-family="monospace"
+          font-size="13"
+          font-weight="700"
+          letter-spacing="4"
+          fill="#00F0FF"
+        >
+          ENIGMA ACADEMY • CERTIFIKATË E PËRFUNDIMIT
+        </text>
+        <text
+          x="600"
+          y="222"
+          text-anchor="middle"
+          font-family="'Segoe UI', Roboto, sans-serif"
+          font-size="54"
+          font-weight="800"
+          letter-spacing="3"
+          fill="#FFFFFF"
+        >
+          Certifikatë
+        </text>
+
+        <!-- Shiriti Polygon me kende te prera -->
+        <g transform="translate(600, 258)">
+          <polygon
+            points="-265,-16 265,-16 277,0 265,16 -265,16 -277,0"
+            fill="#0F172A"
+            stroke="#7B2CBF"
+            stroke-width="1.4"
+          />
+          <polygon points="-255,-4 -247,0 -255,4 -263,0" fill="#00F0FF" />
+          <text
+            id="certNetwork"
+            x="5"
+            y="4"
+            text-anchor="middle"
+            font-family="monospace"
+            font-size="12"
+            font-weight="700"
+            letter-spacing="1.2"
+            fill="#E2E8F0"
+          >
+            CERTIFIKATË E PËRFUNDIMIT
+          </text>
+        </g>
+
+        <text
+          x="600"
+          y="312"
+          text-anchor="middle"
+          font-family="'Segoe UI', sans-serif"
+          font-size="17"
+          fill="#94A3B8"
+        >
+          Kjo certifikatë i jepet me nderim
+        </text>
+        <text
+          id="certStudentName"
+          x="600"
+          y="382"
+          text-anchor="middle"
+          font-family="'Segoe UI', sans-serif"
+          font-size="52"
+          font-weight="800"
+          letter-spacing="1"
+          fill="url(#goldGrad)"
+        >
+          Emri i Studentit
+        </text>
+
+        <line x1="260" y1="408" x2="940" y2="408" stroke="#334155" stroke-width="1.2" />
+        <polygon points="594,408 600,403 606,408 600,413" fill="#00F0FF" />
+
+        <text
+          x="600"
+          y="444"
+          text-anchor="middle"
+          font-family="'Segoe UI', sans-serif"
+          font-size="17"
+          fill="#94A3B8"
+        >
+          për përfundimin me sukses të programit
+        </text>
+        <text
+          id="certProgram"
+          x="600"
+          y="482"
+          text-anchor="middle"
+          font-family="'Segoe UI', sans-serif"
+          font-size="26"
+          font-weight="700"
+          fill="#FFFFFF"
+        >
+          Blockchain Fundamentals
+        </text>
+
+        <!-- Pjesa e Poshtme: 1. Ligjeruesi -->
+        <g transform="translate(110, 535)">
+          <image
+            id="sigImg"
+            href="./signature (1).png"
+            x="20"
+            y="0"
+            width="220"
+            height="72"
+            preserveAspectRatio="xMidYMid meet"
+          />
+          <text
+            id="defaultSigText"
+            x="130"
+            y="54"
+            text-anchor="middle"
+            font-family="'Brush Script MT', cursive, serif"
+            font-size="25"
+            fill="#00F0FF"
+            opacity="0.55"
+            style="display: none"
+          >
+            [Nënshkrimi Digjital]
+          </text>
+          <line x1="0" y1="76" x2="260" y2="76" stroke="#475569" stroke-width="1.5" />
+          <text
+            x="0"
+            y="100"
+            font-family="'Segoe UI', sans-serif"
+            font-size="16"
+            font-weight="700"
+            fill="#FFFFFF"
+          >
+            Ligjëruesi
+          </text>
+          <text x="0" y="122" font-family="monospace" font-size="13" fill="#10B981">
+            Enigma Blockchain Lab
+          </text>
+        </g>
+
+        <!-- Pjesa e Poshtme: 2. Data & Kodi -->
+        <g transform="translate(460, 545)">
+          <text
+            x="0"
+            y="10"
+            font-family="monospace"
+            font-size="11"
+            font-weight="700"
+            letter-spacing="2"
+            fill="#A855F7"
+          >
+            DATA E MIRATIMIT
+          </text>
+          <text
+            id="certDate"
+            x="0"
+            y="34"
+            font-family="'Segoe UI', sans-serif"
+            font-size="17"
+            font-weight="700"
+            fill="#FFFFFF"
+          ></text>
+          <text
+            x="0"
+            y="72"
+            font-family="monospace"
+            font-size="11"
+            font-weight="700"
+            letter-spacing="2"
+            fill="#A855F7"
+          >
+            KODI I VERIFIKIMIT
+          </text>
+          <text
+            id="certCode"
+            x="0"
+            y="96"
+            font-family="monospace"
+            font-size="16"
+            font-weight="700"
+            letter-spacing="2"
+            fill="#00F0FF"
+          ></text>
+        </g>
+
+        <!-- Pjesa e Poshtme: 3. QR Kodi -->
+        <g transform="translate(940, 520)">
+          <polygon
+            points="10,0 130,0 140,10 140,130 130,140 10,140 0,130 0,10"
+            fill="#FFFFFF"
+            stroke="#00F0FF"
+            stroke-width="2"
+          />
+          <image id="qrImg" x="10" y="10" width="120" height="120" />
+          <text
+            x="70"
+            y="158"
+            text-anchor="middle"
+            font-family="monospace"
+            font-size="11"
+            font-weight="700"
+            letter-spacing="1.5"
+            fill="#00F0FF"
+          >
+            VERIFIKO NË POLYGON
+          </text>
+        </g>
+        <!-- Pjesa e Poshtme: Transaksioni Polygon -->
+        <g transform="translate(110, 710)">
+          <text
+            x="0"
+            y="0"
+            font-family="monospace"
+            font-size="11"
+            font-weight="700"
+            letter-spacing="2"
+            fill="#A855F7"
+          >
+            TRANSAKSIONI POLYGON
+          </text>
+          <polygon
+            points="8,10 962,10 970,18 970,38 962,46 8,46 0,38 0,18"
+            fill="#091122"
+            stroke="#1E293B"
+            stroke-width="1.2"
+          />
+          <text
+            id="certHash"
+            x="16"
+            y="33"
+            font-family="monospace"
+            font-size="12.5"
+            fill="#38BDF8"
+          ></text>
+        </g>
+      </svg>
+    </div>
+
+    <script src="./qrcode.iife.js"></script>
+    <script>
+      let qrRevision = 0;
+
+      function updateCert() {
+        const name = document.getElementById("inName").value.trim();
+        const program = document.getElementById("inProgram").value.trim();
+        const date = document.getElementById("inDate").value.trim();
+        const code = document.getElementById("inCode").value.trim();
+        const network = document.getElementById("inNetwork").value;
+        const contract = document.getElementById("inContract").value.trim();
+        const txHash = document.getElementById("inHash").value.trim();
+        const appOrigin = location.protocol === "file:" ? "http://localhost:4173" : location.origin;
+        const verificationUrl = new URL("/verify/" + encodeURIComponent(code), appOrigin);
+        const validContract = /^0x[a-fA-F0-9]{40}$/.test(contract);
+        const validTxHash = /^0x[a-fA-F0-9]{64}$/.test(txHash);
+
+        document.getElementById("certStudentName").textContent = name || "Emri i Studentit";
+        document.getElementById("certProgram").textContent = program || "Blockchain Fundamentals";
+        document.getElementById("certDate").textContent = date;
+        document.getElementById("certCode").textContent = code;
+        document.getElementById("certHash").textContent =
+          txHash || "Transaksioni shfaqet pas publikimit";
+        document.getElementById("certNetwork").textContent = validContract
+          ? "QR → " +
+            (network === "polygon"
+              ? "POLYGON MAINNET"
+              : network === "amoy"
+                ? "POLYGON AMOY"
+                : "ETHEREUM SEPOLIA")
+          : "CERTIFIKATË E PËRFUNDIMIT";
+
+        if (validContract) {
+          verificationUrl.searchParams.set("network", network);
+          verificationUrl.searchParams.set("contract", contract);
+          if (validTxHash) verificationUrl.searchParams.set("tx", txHash);
+        }
+
+        const revision = ++qrRevision;
+        const qrImage = document.getElementById("qrImg");
+        const qrError = document.getElementById("qrError");
+        qrError.textContent = "";
+        if (!code) {
+          qrImage.removeAttribute("href");
+          return;
+        }
+        if (typeof window.enigmaQrToDataUrl !== "function") {
+          qrError.textContent = "Libri i QR-kodit nuk u ngarkua nga paketa lokale.";
+          qrImage.removeAttribute("href");
+          return;
+        }
+        window
+          .enigmaQrToDataUrl(verificationUrl.toString())
+          .then((dataUrl) => {
+            if (revision === qrRevision) qrImage.setAttribute("href", dataUrl);
+          })
+          .catch(() => {
+            if (revision === qrRevision) {
+              qrImage.removeAttribute("href");
+              qrError.textContent = "QR kodi nuk mund të krijohej.";
+            }
+          });
+      }
+
+      function loadImage(event, targetId) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const imgEl = document.getElementById(targetId);
+          imgEl.setAttribute("href", e.target.result);
+          if (targetId === "sigImg")
+            document.getElementById("defaultSigText").style.display = "none";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function embedLocalImage(svg, id) {
+        const image = svg.querySelector("#" + id);
+        const href = image.getAttribute("href");
+        if (!href || href.startsWith("data:")) return Promise.resolve();
+        return fetch(new URL(href, location.href))
+          .then((response) => {
+            if (!response.ok) throw new Error("Aseti i certifikatës nuk u ngarkua.");
+            return response.blob();
+          })
+          .then(
+            (blob) =>
+              new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(image.setAttribute("href", reader.result));
+                reader.onerror = () => reject(new Error("Aseti i certifikatës nuk u lexua."));
+                reader.readAsDataURL(blob);
+              }),
+          );
+      }
+
+      async function downloadPNG() {
+        const svg = document.getElementById("certSvg").cloneNode(true);
+        await Promise.all([embedLocalImage(svg, "logoImg"), embedLocalImage(svg, "sigImg")]);
+        const svgData = new XMLSerializer().serializeToString(svg);
+        const canvas = document.createElement("canvas");
+        canvas.width = 2400;
+        canvas.height = 1700;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Shfletuesi nuk mund të krijojë figurën PNG.");
+        const img = new Image();
+        img.onload = function () {
+          ctx.drawImage(img, 0, 0, 2400, 1700);
+          const studentName = (document.getElementById("inName").value || "student")
+            .toLowerCase()
+            .replace(/\s+/g, "-");
+          const link = document.createElement("a");
+          link.download = "enigma-certificate-" + studentName + ".png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        };
+        img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+      }
+
+      window.addEventListener("load", updateCert);
+    </script>
+  </body>
+</html>

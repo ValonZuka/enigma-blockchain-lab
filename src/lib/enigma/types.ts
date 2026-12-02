@@ -1,0 +1,26 @@
+export type ProfileData = {
+  id: string;
+  first: string;
+  last: string;
+  nickname: string;
+  character: number;
+  xp: number;
+  done: string[];
+  steps: Record<string, Record<string, "done" | "skipped">>;
+  unlocked: string[];
+  started: Record<string, number>;
+  elapsed?: Record<string, number>;
+  quizzes: Record<string, (number | null)[]>;
+  quizVersion?: number;
+  legacyQuizXpByLab?: Record<string, number>;
+  activity?: string[];
+  completedAt?: string;
+  approvedAt?: string;
+  verificationCode?: string;
+  txHash?: string;
+  tokenId?: string;
+  issuedAt?: string;
+  tokenURI?: string;
+  polygonContractAddress?: string;
+  polygonNetwork?: "sepolia" | "amoy" | "polygon";
+};

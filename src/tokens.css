@@ -1,0 +1,152 @@
+:root {
+  color-scheme: dark;
+  --background: oklch(0.17 0.025 260);
+  --foreground: oklch(0.94 0.012 250);
+  --card: oklch(0.215 0.03 260);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.77 0.165 70);
+  --primary-foreground: oklch(0.18 0.03 65);
+  --secondary: oklch(0.27 0.033 260);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.24 0.026 260);
+  --muted-foreground: oklch(0.69 0.025 255);
+  --accent: oklch(0.73 0.13 177);
+  --accent-foreground: oklch(0.17 0.035 175);
+  --destructive: oklch(0.72 0.17 25);
+  --destructive-foreground: var(--background);
+  --border: oklch(0.35 0.025 260 / 0.5);
+  --input: oklch(0.35 0.03 260);
+  --ring: var(--primary);
+  --sidebar: oklch(0.19 0.025 260);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --canvas: oklch(0.13 0.018 260);
+  --teal: oklch(0.73 0.13 177);
+  --violet: oklch(0.72 0.18 305);
+  --red: oklch(0.72 0.17 25);
+  --blue: oklch(0.72 0.135 255);
+  --green: oklch(0.75 0.16 150);
+  --achievement-orange: oklch(0.73 0.18 48);
+  --grid: oklch(0.54 0.07 180 / 0.075);
+  --glass: oklch(0.215 0.03 260 / 0.86);
+  --shadow-card: 0 8px 28px oklch(0.08 0.01 260 / 0.15);
+  --shadow-glow: 0 0 35px oklch(0.73 0.13 177 / 0.15);
+  --shadow-amber: 0 0 25px oklch(0.77 0.165 70 / 0.14);
+  --radius: 0.5rem;
+  --radius-small: 0.375rem;
+  --radius-pill: 999px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --font-body: "DM Sans", sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-code: "JetBrains Mono", monospace;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 2.75rem;
+  --sidebar-width: 232px;
+  --content-width: 1340px;
+  --transition: 180ms ease;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: oklch(0.955 0.022 85);
+  --foreground: oklch(0.27 0.025 65);
+  --card: oklch(0.99 0.012 88);
+  --secondary: oklch(0.92 0.025 83);
+  --muted: oklch(0.94 0.018 85);
+  --muted-foreground: oklch(0.48 0.03 65);
+  --border: oklch(0.84 0.025 78);
+  --input: var(--border);
+  --sidebar: oklch(0.975 0.016 86);
+  --canvas: oklch(0.935 0.024 84);
+  --glass: oklch(0.99 0.012 88 / 0.92);
+  --grid: oklch(0.68 0.045 82 / 0.14);
+  --shadow-card: 0 8px 28px oklch(0.34 0.025 65 / 0.1);
+  --shadow-glow: 0 8px 32px oklch(0.62 0.07 80 / 0.14);
+  --shadow-amber: 0 0 25px oklch(0.77 0.165 70 / 0.18);
+  --accent: oklch(0.48 0.09 177);
+  --teal: var(--accent);
+  --violet: oklch(0.5 0.2 305);
+  --red: oklch(0.52 0.2 25);
+  --blue: oklch(0.48 0.15 255);
+  --green: oklch(0.47 0.13 150);
+  --achievement-orange: oklch(0.55 0.18 48);
+  --primary: oklch(0.72 0.16 70);
+}
+.character-theme-0 {
+  --character-accent: var(--teal);
+  --character-alert: var(--red);
+}
+.character-theme-1 {
+  --character-accent: var(--violet);
+  --character-alert: var(--primary);
+}
+.character-theme-2 {
+  --character-accent: var(--primary);
+  --character-alert: var(--green);
+}
+.character-theme-3 {
+  --character-accent: var(--red);
+  --character-alert: var(--green);
+}
+.character-theme-4 {
+  --character-accent: var(--blue);
+  --character-alert: var(--primary);
+}
+.character-theme-5 {
+  --character-accent: var(--green);
+  --character-alert: var(--red);
+}
+.achievement-gold {
+  --achievement-accent: var(--primary);
+}
+.achievement-violet {
+  --achievement-accent: var(--violet);
+}
+.achievement-orange {
+  --achievement-accent: var(--achievement-orange);
+}
+.achievement-blue {
+  --achievement-accent: var(--blue);
+}
+.achievement-green {
+  --achievement-accent: var(--green);
+}
+:root[data-character="0"] {
+  --scrollbar-thumb: var(--teal);
+}
+:root[data-character="1"] {
+  --scrollbar-thumb: var(--violet);
+}
+:root[data-character="2"] {
+  --scrollbar-thumb: var(--primary);
+}
+:root[data-character="3"] {
+  --scrollbar-thumb: var(--red);
+}
+:root[data-character="4"] {
+  --scrollbar-thumb: var(--blue);
+}
+:root[data-character="5"] {
+  --scrollbar-thumb: var(--green);
+}
