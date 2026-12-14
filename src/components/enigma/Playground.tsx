@@ -59,7 +59,7 @@ function LockedTool({
 }
 
 function HashPlayground() {
-  const [text, setText] = useState("Enigma Blockchain Lab");
+  const [text, setText] = useState("Aquilynx Blockchain Lab");
   const hash = sha256(text);
 
   return (

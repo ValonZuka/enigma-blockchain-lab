@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useState } from "react";
 import QRCode from "qrcode";
-import logoUrl from "../../../cert/enigma-logo.png";
+import logoUrl from "../main/png-crops/aquilynx-app-icon.png";
 import signatureUrl from "../../../cert/signature (1).png";
 
 type CertificateArtworkProps = {
@@ -152,7 +152,7 @@ export const CertificateArtwork = forwardRef<SVGSVGElement, CertificateArtworkPr
             letterSpacing="4"
             fill="#55dfb0"
           >
-            ENIGMA ACADEMY · CERTIFIKATË E PËRFUNDIMIT
+            AQUILYNX BLOCKCHAIN LAB · CERTIFIKATË E PËRFUNDIMIT
           </text>
           <text
             x="600"
@@ -175,7 +175,9 @@ export const CertificateArtwork = forwardRef<SVGSVGElement, CertificateArtworkPr
             letterSpacing="2"
             fill="#e4dcff"
           >
-            {txHash ? "E PUBLIKUAR DHE E VERIFIKUESHME NË POLYGON" : "E LËSHUAR NGA ENIGMA ACADEMY"}
+            {txHash
+              ? "E PUBLIKUAR DHE E VERIFIKUESHME NË POLYGON"
+              : "E LËSHUAR NGA AQUILYNX BLOCKCHAIN LAB"}
           </text>
           <text
             x="600"
@@ -241,7 +243,7 @@ export const CertificateArtwork = forwardRef<SVGSVGElement, CertificateArtworkPr
             Ligjëruesi
           </text>
           <text x="100" y="701" fontFamily="monospace" fontSize="13" fill="#55dfb0">
-            Enigma Blockchain Lab
+            Aquilynx Blockchain Lab
           </text>
           <text
             x="440"

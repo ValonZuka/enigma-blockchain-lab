@@ -46,6 +46,7 @@ describe("Blockchain certificate metadata", () => {
     ) as ReturnType<typeof certificateMetadata>;
 
     expect(uri).toMatch(/^data:application\/json,/);
+    expect(metadata.name).toBe("Certifikatë Aquilynx Blockchain Lab — Ana Berisha");
     expect(metadata.name).toContain(details.studentName);
     expect(metadata.external_url).toBe(details.verificationUrl);
     expect(metadata.attributes).toContainEqual({

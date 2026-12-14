@@ -31,7 +31,7 @@ export function certificateVerificationUrl({
 
 export function certificateMetadata(input: CertificateMetadataInput) {
   return {
-    name: `Certifikatë Enigma Academy — ${input.studentName}`,
+    name: `Certifikatë Aquilynx Blockchain Lab — ${input.studentName}`,
     description: `Certifikatë e përfundimit të programit ${input.program}. Verifikimi kryhet publikisht në ${polygonNetworkInfo(input.network).name}.`,
     external_url: input.verificationUrl,
     attributes: [

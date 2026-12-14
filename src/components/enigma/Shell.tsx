@@ -24,7 +24,8 @@ import { Character } from "./Character";
 import { levelFor, levels } from "@/lib/enigma/labs";
 import { ProfileSettings } from "./ProfileSettings";
 import { logout } from "@/lib/enigma/server";
-import logoUrl from "../../../cert/enigma-logo.png";
+import logoUrl from "../main/svg/head-gold.svg";
+import mainLogo from "../main/png-crops/aquilynx-circle-icon.png";
 export function Shell({ children }: { children: ReactNode }) {
   const { data, profile, ready, update } = useLab();
   const navigate = useNavigate();
@@ -75,10 +76,11 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className={`sidebar ${open ? "is-open" : ""}`}>
         <Link to="/" className="brand">
           <span className="brand-mark">
-            <img src={logoUrl} alt="Enigma Academy" />
+            <img src={mainLogo} alt="" />
           </span>
           <span>
-            ENIGMA<span className="brand-sub">BLOCKCHAIN LAB</span>
+            AQUIL<span className="gold-y-shine">Y</span>NX
+            <span className="brand-sub">BLOCKCHAIN LAB</span>
           </span>
         </Link>
         <div className="workspace-label">
@@ -224,7 +226,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <main className={`page-content character-theme-${profile.character}`}>{children}</main>
         <footer className="app-footer">
           <span>
-            <img className="footer-brand-logo" src={logoUrl} alt="" /> Enigma Blockchain Lab
+            <img className="footer-brand-logo" src={logoUrl} alt="" /> Aquilynx Blockchain Lab
           </span>
           <span>
             Çdo hap, një bllok i ri. <span className="accent-text">Vazhdo të ndërtosh.</span>

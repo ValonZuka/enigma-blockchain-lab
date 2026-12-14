@@ -1,4 +1,4 @@
-# Enigma Blockchain Lab
+# Aquilynx Blockchain Lab
 
 Platformë laboratorësh për kursin **Blockchain Fundamentals**: profile studentësh me PIN, 6 karaktere të animuara, XP, laboratorë hap pas hapi me kohëmatës, kuize teorike për secilën seancë, playground-e të kyçura sipas progresit, panel ligjëruesi dhe **certifikata Soulbound ERC-721 e verifikueshme në blockchain**.
 

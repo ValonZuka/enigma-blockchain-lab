@@ -289,7 +289,7 @@ function authoritativeProfile(
 }
 
 export const createStudent = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       first: z.string().trim().min(1).max(50),
       last: z.string().trim().min(1).max(50),
@@ -339,7 +339,7 @@ export const createStudent = createServerFn({ method: "POST" })
   });
 
 export const loginStudent = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ nickname: nicknameInput, pin: pinInput }))
+  .validator(z.object({ nickname: nicknameInput, pin: pinInput }))
   .handler(async ({ data }) => {
     const nickname = data.nickname.toLowerCase();
     if (await isLocked(nickname)) throw new Error("Shumë prova të pasakta. Prit 60 sekonda.");
@@ -358,7 +358,7 @@ export const loginStudent = createServerFn({ method: "POST" })
   });
 
 export const loginInstructor = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ pin: pinInput }))
+  .validator(z.object({ pin: pinInput }))
   .handler(async ({ data }) => {
     const nickname = "__instructor__";
     if (await isLocked(nickname)) throw new Error("Shumë prova të pasakta. Prit 60 sekonda.");
@@ -418,14 +418,14 @@ export const loadStudent = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const verifyStudentPin = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ pin: pinInput }))
+  .validator(z.object({ pin: pinInput }))
   .handler(async ({ data }) => {
     await verifiedStudent(data.pin);
     return { ok: true };
   });
 
 export const updateStudentProfile = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       pin: pinInput,
       first: z.string().trim().min(1).max(50),
@@ -463,7 +463,7 @@ export const updateStudentProfile = createServerFn({ method: "POST" })
   });
 
 export const saveStudent = createServerFn({ method: "POST" })
-  .inputValidator(profileSchema)
+  .validator(profileSchema)
   .handler(async ({ data }) => {
     const active = await session();
     if (!active || active.role !== "student" || active.profileId !== data.id)
@@ -485,7 +485,7 @@ export const saveStudent = createServerFn({ method: "POST" })
   });
 
 export const pauseStudentLab = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       labId: z.string().refine((id) => labs.some((lab) => lab.id === id)),
       startedAt: z.number().int().nonnegative(),
@@ -527,7 +527,7 @@ export const pauseStudentLab = createServerFn({ method: "POST" })
   });
 
 export const resetStudentLab = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ labId: z.string().refine((id) => labs.some((lab) => lab.id === id)) }))
+  .validator(z.object({ labId: z.string().refine((id) => labs.some((lab) => lab.id === id)) }))
   .handler(async ({ data }) => {
     const active = await session();
     if (!active || active.role !== "student")
@@ -585,7 +585,7 @@ export const instructorProfiles = createServerFn({ method: "GET" }).handler(
 );
 
 export const unlockStudentSession = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ id: z.string().min(1), labId: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1), labId: z.string().min(1) }))
   .handler(async ({ data }) => {
     const active = await session();
     if (!active || active.role !== "instructor") throw new Error("Kërkohet hyrja e ligjëruesit.");
@@ -606,7 +606,7 @@ export const unlockStudentSession = createServerFn({ method: "POST" })
   });
 
 export const resetStudentPin = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const active = await session();
     if (!active || active.role !== "instructor") throw new Error("Kërkohet hyrja e ligjëruesit.");
@@ -626,7 +626,7 @@ export const resetStudentPin = createServerFn({ method: "POST" })
   });
 
 export const approveStudentCertificate = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ id: z.string().min(1) }))
+  .validator(z.object({ id: z.string().min(1) }))
   .handler(async ({ data }) => {
     const active = await session();
     if (!active || active.role !== "instructor") throw new Error("Kërkohet hyrja e ligjëruesit.");
@@ -659,7 +659,7 @@ export const approveStudentCertificate = createServerFn({ method: "POST" })
   });
 
 export const anchorStudentCertificate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string().min(1),
       txHash: z.string().regex(/^0x[a-fA-F0-9]{64}$/),
@@ -744,7 +744,7 @@ export const anchorStudentCertificate = createServerFn({ method: "POST" })
   });
 
 export const publishStudentCertificate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string().min(1),
       txHash: z.string().regex(/^0x[a-fA-F0-9]{64}$/),
@@ -804,7 +804,7 @@ export const publishStudentCertificate = createServerFn({ method: "POST" })
   });
 
 export const publicCertificate = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ code: z.string().min(1).max(40) }))
+  .validator(z.object({ code: z.string().min(1).max(40) }))
   .handler(async ({ data }) => {
     const [record] = await db
       .select({ profile: classroomProfiles.profile })
@@ -876,7 +876,7 @@ export const listQuestions = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const saveQuestions = createServerFn({ method: "POST" })
-  .inputValidator(questionsSchema)
+  .validator(questionsSchema)
   .handler(async ({ data }) => {
     const active = await session();
     if (!active || active.role !== "instructor") throw new Error("Kërkohet hyrja e ligjëruesit.");

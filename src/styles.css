@@ -189,6 +189,35 @@ pre {
   color: var(--muted-foreground);
   margin-top: 2px;
 }
+.gold-y-shine {
+  display: inline-block;
+  font-weight: 800;
+  background: linear-gradient(
+    110deg,
+    #8a6319 0%,
+    #c69938 20%,
+    #f9e29c 35%,
+    #fff 45%,
+    #f9e29c 55%,
+    #b38222 75%,
+    #8a6319 100%
+  );
+  background-size: 250% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 6px rgb(212 175 55 / 35%));
+  animation: goldShimmer 3.5s ease-in-out infinite;
+}
+@keyframes goldShimmer {
+  0% {
+    background-position: 120% center;
+  }
+  50%,
+  100% {
+    background-position: -20% center;
+  }
+}
 .workspace-label {
   margin: var(--space-12) var(--space-3) var(--space-4);
   font-size: 10px;

@@ -229,9 +229,9 @@ function VerifyCertificate() {
       <section className="certificate-chain-status is-valid">
         <BadgeCheck aria-hidden="true" />
         <div>
-          <span className="eyebrow">VERIFIKIM ZYRTAR · ENIGMA ACADEMY</span>
+          <span className="eyebrow">VERIFIKIM ZYRTAR · AQUILYNX BLOCKCHAIN LAB</span>
           <h1>Certifikata është e vlefshme</h1>
-          <p>U gjet në regjistrin publik të Enigma Academy.</p>
+          <p>U gjet në regjistrin publik të Aquilynx Blockchain Lab.</p>
         </div>
       </section>
       <article className="certificate" aria-label="Certifikatë e verifikuar">
